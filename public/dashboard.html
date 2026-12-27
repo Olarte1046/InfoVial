@@ -10,17 +10,7 @@
 
     <link rel="stylesheet" href="/css/main.css">
 
-    <script>
-        (function () {
-            const savedTheme = localStorage.getItem('infovial_theme');
-            if (savedTheme === 'dark' || savedTheme === 'light') {
-                document.documentElement.setAttribute('data-theme', savedTheme);
-            } else {
-                const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                document.documentElement.setAttribute('data-theme', prefersDark ? 'dark' : 'light');
-            }
-        })();
-    </script>
+    <script src="/js/theme-init.js"></script>
 
     <style>
         .qr-preview-small {
@@ -82,14 +72,14 @@
                 </svg>
 
                 <div style="display:flex;gap:8px;align-items:center;">
-                    <button class="theme-toggle" onclick="InfoVial.toggleTheme()" aria-label="Cambiar tema visual"
+                    <button class="theme-toggle" aria-label="Cambiar tema visual"
                         style="position:static;">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                             stroke-width="2">
                             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
                         </svg>
                     </button>
-                    <button onclick="Dashboard.logout()"
+                    <button id="btn-logout" type="button"
                         style="background:rgba(0,0,0,0.2);color:white;border:none;padding:6px 14px;border-radius:12px;font-size:11px;font-weight:800;cursor:pointer;text-transform:uppercase;">
                         Cerrar Sesión
                     </button>
@@ -127,7 +117,7 @@
         <div class="action-grid animate-fade"
             style="margin-top:-36px;padding:0 4px;position:relative;z-index:20;animation-delay:.1s;">
 
-            <div class="action-card" onclick="Dashboard.openModal('modal-qr')"
+            <div class="action-card" data-modal-open="modal-qr" role="button" tabindex="0"
                 style="box-shadow:0 10px 25px rgba(0,0,0,.08);">
 
                 <div style="background:var(--primary-soft);padding:12px;border-radius:16px;">
@@ -146,7 +136,8 @@
                 <span>Mi Identidad</span>
             </div>
 
-            <div class="action-card" onclick="Dashboard.shareProfile()" style="box-shadow:0 10px 25px rgba(0,0,0,.08);">
+            <div class="action-card" id="btn-share-profile" role="button" tabindex="0"
+                style="box-shadow:0 10px 25px rgba(0,0,0,.08);">
 
                 <div style="background:var(--primary-soft);padding:12px;border-radius:16px;">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--primary)"
@@ -160,7 +151,7 @@
                 <span>Compartir</span>
             </div>
 
-            <div class="action-card" onclick="Dashboard.openModal('modal-edit')"
+            <div class="action-card" data-modal-open="modal-edit" role="button" tabindex="0"
                 style="box-shadow:0 10px 25px rgba(0,0,0,.08);">
 
                 <div style="background:var(--primary-soft);padding:12px;border-radius:16px;">
@@ -233,15 +224,15 @@
 
     <!-- QR MODAL -->
 
-    <div id="modal-qr" class="modal-overlay" onclick="Dashboard.closeModal?.('modal-qr')">
+    <div id="modal-qr" class="modal-overlay">
 
-        <div class="modal-content glass" onclick="event.stopPropagation()">
+        <div class="modal-content glass">
 
             <div class="modal-header">
 
                 <h2>Tu Identidad QR</h2>
 
-                <button class="modal-close" onclick="Dashboard.closeModal?.('modal-qr')">
+                <button class="modal-close" data-modal-close="modal-qr" aria-label="Cerrar">
                     ×
                 </button>
 
@@ -271,16 +262,16 @@
 
     <!-- EDIT PROFILE MODAL -->
 
-    <div id="modal-edit" class="modal-overlay" onclick="Dashboard.closeModal?.('modal-edit')">
-        <div class="modal-content" onclick="event.stopPropagation()"
+    <div id="modal-edit" class="modal-overlay">
+        <div class="modal-content"
             style="max-height:85vh;overflow-y:auto;-webkit-overflow-scrolling:touch;">
 
             <div class="modal-header">
                 <h2>Editar Perfil</h2>
-                <button class="modal-close" onclick="Dashboard.closeModal?.('modal-edit')">×</button>
+                <button class="modal-close" data-modal-close="modal-edit" aria-label="Cerrar">×</button>
             </div>
 
-            <form id="edit-profile-form" onsubmit="handleEditProfile(event)">
+            <form id="edit-profile-form">
                 <div style="margin-bottom:18px;">
                     <label class="label">Nombre completo</label>
                     <input type="text" id="edit-nombre" placeholder="Nombre completo">
@@ -335,158 +326,17 @@
                 </div>
 
                 <button type="submit" class="btn btn-primary" id="edit-save-btn">Guardar Cambios</button>
-                <button type="button" onclick="Dashboard.closeModal('modal-edit')" class="btn btn-outline"
+                <button type="button" data-modal-close="modal-edit" class="btn btn-outline"
                     style="margin-top:10px;">Cancelar</button>
             </form>
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="/vendor/supabase-js-2.121.0.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
     <script src="/js/supabase-config.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/qr-code-styling@1.5.0/lib/qr-code-styling.js"></script>
+    <script src="/vendor/qr-code-styling-1.5.0.js" integrity="sha384-CHvehSuS0IW8Qj9IlAETJXbHf/SEi62VXMgODXi9p3CC3NUIuThj1Y0uAFnl30VB" crossorigin="anonymous"></script>
     <script src="/js/app.js"></script>
-
-    <script>
-        // Global reference for QR
-        let currentQRCode = null;
-
-        async function renderQrModal() {
-            if (!Dashboard.profile) {
-                console.error("QR Error: No Profile");
-                return;
-            }
-
-            const container = document.getElementById('qr-modal-display');
-            if (!container) {
-                console.error("QR Error: No Container Found");
-                return;
-            }
-            container.innerHTML = 'Cargando QR...';
-
-            const profileUrl = `${window.location.origin}/u.html?s=${Dashboard.profile.public_slug}`;
-            console.log("Rendering QR for:", profileUrl);
-
-            try {
-                currentQRCode = new QRCodeStyling({
-                    width: 500,
-                    height: 500,
-                    type: "canvas", // Change to canvas for max compatibility
-                    data: profileUrl,
-                    image: "/img/logo-sq.svg",
-                    dotsOptions: { color: "#0052FF", type: "rounded" },
-                    backgroundOptions: { color: "#ffffff" },
-                    imageOptions: { crossOrigin: "anonymous", margin: 10, imageSize: 0.4 },
-                    cornersSquareOptions: { type: "extra-rounded", color: "#0052FF" },
-                    qrOptions: { errorCorrectionLevel: "H" }
-                });
-
-                container.innerHTML = '';
-                await currentQRCode.append(container);
-                console.log("QR successfully appended to DOM");
-
-                const canvas = container.querySelector('canvas');
-                if (canvas) {
-                    canvas.style.width = '100%';
-                    canvas.style.height = 'auto';
-                    canvas.style.display = 'block';
-                }
-            } catch (err) {
-                console.error("QR Generation Failed:", err);
-                container.innerHTML = '<p style="color:red; font-size:12px;">Error al generar QR. Por favor recarga.</p>';
-            }
-        }
-
-        // Handle download button separately to ensure currentQRCode is ready
-        document.getElementById('qr-modal-download').addEventListener('click', (e) => {
-            e.preventDefault();
-            if (currentQRCode) {
-                console.log("Downloading QR...");
-                const name = (Dashboard.profile?.nombre || 'vial-id').replace(/\s+/g, '-');
-                currentQRCode.download({ name: `InfoVial-QR-${name}`, extension: "png" });
-            } else {
-                console.error("QR not generated yet");
-            }
-        });
-
-        function populateEditForm() {
-            const p = Dashboard.profile;
-            if (!p) return;
-            document.getElementById('edit-nombre').value = p.nombre || '';
-            document.getElementById('edit-edad').value = p.edad || '';
-            document.getElementById('edit-sangre').value = p.sangre || '';
-            document.getElementById('edit-condiciones').value = p.condiciones || '';
-            document.getElementById('edit-medicamentos').value = p.medicamentos || '';
-            document.getElementById('edit-contacto-nombre').value = p.contacto_nombre || '';
-            document.getElementById('edit-contacto-relacion').value = p.contacto_relacion || '';
-            document.getElementById('edit-telefono').value = p.telefono_emergencia || '';
-            document.getElementById('edit-ciudad').value = p.ciudad || '';
-            document.getElementById('edit-eps').value = p.eps || '';
-        }
-
-        async function handleEditProfile(e) {
-            e.preventDefault();
-            const btn = document.getElementById('edit-save-btn');
-            btn.disabled = true;
-            btn.textContent = 'Guardando...';
-
-            try {
-                await Dashboard.updateProfile({
-                    nombre: document.getElementById('edit-nombre').value,
-                    edad: document.getElementById('edit-edad').value || null,
-                    sangre: document.getElementById('edit-sangre').value,
-                    condiciones: document.getElementById('edit-condiciones').value,
-                    medicamentos: document.getElementById('edit-medicamentos').value,
-                    contacto_nombre: document.getElementById('edit-contacto-nombre').value,
-                    contacto_relacion: document.getElementById('edit-contacto-relacion').value,
-                    telefono_emergencia: document.getElementById('edit-telefono').value,
-                    ciudad: document.getElementById('edit-ciudad').value,
-                    eps: document.getElementById('edit-eps').value
-                });
-
-                Dashboard.closeModal('modal-edit');
-            } catch (err) {
-                console.error('Edit error:', err);
-            } finally {
-                btn.disabled = false;
-                btn.textContent = 'Guardar Cambios';
-            }
-        }
-
-        // Initialize dashboard bridge
-        window.addEventListener('load', async () => {
-            try {
-                // Ensure app.js theme init
-                if (typeof InfoVial !== 'undefined') InfoVial.initTheme();
-
-                // Override modal logic to trigger QR generation
-                const originalOpen = Dashboard.openModal;
-                Dashboard.openModal = function (id) {
-                    if (typeof originalOpen === 'function') originalOpen.call(Dashboard, id);
-                    else {
-                        const el = document.getElementById(id);
-                        if (el) el.style.display = 'flex';
-                    }
-
-                    if (id === 'modal-qr') setTimeout(renderQrModal, 50);
-                    if (id === 'modal-edit') populateEditForm();
-                };
-
-                // SOS Button click
-                const sosBtn = document.getElementById('btn-view-public');
-                if (sosBtn) {
-                    sosBtn.onclick = () => {
-                        if (Dashboard.profile?.public_slug) {
-                            window.location.href = `/u.html?s=${Dashboard.profile.public_slug}`;
-                        }
-                    };
-                }
-
-            } catch (err) {
-                console.error('Bridge Error:', err);
-            }
-        });
-    </script>
-
+    <script src="/js/dashboard.js"></script>
 </body>
 
 </html>

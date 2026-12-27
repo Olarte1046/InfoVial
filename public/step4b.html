@@ -7,17 +7,7 @@
     <title>InfoVial - Activar Perfil</title>
     <link rel="stylesheet" href="/css/main.css">
 
-    <script>
-        (function () {
-            const savedTheme = localStorage.getItem('infovial_theme');
-            if (savedTheme === 'dark' || savedTheme === 'light') {
-                document.documentElement.setAttribute('data-theme', savedTheme);
-            } else {
-                const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                document.documentElement.setAttribute('data-theme', prefersDark ? 'dark' : 'light');
-            }
-        })();
-    </script>
+    <script src="/js/theme-init.js"></script>
 </head>
 
 <body>
@@ -47,17 +37,32 @@
                     <input type="email" id="email" placeholder="tu@email.com" style="font-size: 16px;">
                 </div>
 
+                <div style="margin-bottom: 20px; display: flex; align-items: flex-start; gap: 10px; text-align: left;">
+                    <input type="checkbox" id="consent-checkbox"
+                        style="margin-top: 4px; width: 18px; height: 18px; flex-shrink: 0;">
+                    <label for="consent-checkbox"
+                        style="font-size: 13px; color: var(--text-muted); line-height: 1.5; font-weight: 500;">
+                        Autorizo el tratamiento de mis datos personales y de salud, de forma previa, expresa e
+                        informada, conforme a la <a href="/data-policy" target="_blank" rel="noopener"
+                            style="color: var(--primary); text-decoration: none; font-weight: 700;">Política de
+                            Tratamiento de Datos</a> y la <a href="/privacy" target="_blank" rel="noopener"
+                            style="color: var(--primary); text-decoration: none; font-weight: 700;">Política de
+                            Privacidad</a>.
+                    </label>
+                </div>
+
                 <div id="auth-error"
                     style="color: var(--critical); font-size: 14px; margin-bottom: 16px; text-align: center; display: none; font-weight: 600;">
                 </div>
 
-                <button id="finalize-btn" onclick="startActivation()" class="btn btn-primary">Recibir Enlace de
+                <button id="finalize-btn" class="btn btn-primary">Recibir Enlace de
                     Activación</button>
             </div>
 
             <p style="text-align: center; margin-top: 24px; font-size: 13px; color: var(--text-muted);">
-                Al continuar, aceptas nuestros <a href="/legal/terms.html"
-                    style="color: var(--primary); text-decoration: none; font-weight: 700;">Términos</a>.
+                Al continuar, aceptas nuestros <a href="/terms" target="_blank" rel="noopener"
+                    style="color: var(--primary); text-decoration: none; font-weight: 700;">Términos y
+                    Condiciones</a>.
             </p>
         </div>
 
@@ -67,78 +72,15 @@
             <p class="description">Hemos enviado un enlace especial a <strong
                     id="sent-email-display"></strong>.<br><br>Al hacer clic en el enlace, tu perfil se activará
                 automáticamente y verás tu código QR.</p>
-            <button onclick="location.reload()" class="btn btn-outline"
+            <button id="retry-activation-btn" class="btn btn-outline"
                 style="margin-top: 32px; font-size: 13px; font-weight: 800;">Volver a intentar</button>
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="/vendor/supabase-js-2.121.0.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
     <script src="/js/supabase-config.js"></script>
     <script src="/js/app.js"></script>
-    <script>
-        async function startActivation() {
-            const email = document.getElementById('email').value;
-            const btn = document.getElementById('finalize-btn');
-            const errDiv = document.getElementById('auth-error');
-
-            if (!email) { alert('Ingresa tu email para continuar'); return; }
-
-            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-            if (!emailRegex.test(email)) {
-                errDiv.textContent = 'Ingresa un correo electrónico válido';
-                errDiv.style.display = 'block';
-                return;
-            }
-
-            btn.disabled = true;
-            btn.innerText = 'Preparando activación...';
-            errDiv.style.display = 'none';
-
-            try {
-                const regData = InfoVial.getData();
-                regData.email = email;
-                regData.pending_profile = true;
-                InfoVial.saveData(regData);
-
-                // Pass registration data via user_metadata so it survives
-                // cross-device magic link opens (localStorage won't be there)
-                const redirectUrl = window.location.origin + '/dashboard.html?action=complete_registration';
-                console.log('Sending Magic Link with redirect:', redirectUrl);
-
-                const { error } = await supabaseClient.auth.signInWithOtp({
-                    email: email,
-                    options: {
-                        emailRedirectTo: redirectUrl,
-                        data: {
-                            nombre: regData.nombre || '',
-                            edad: regData.edad || null,
-                            sangre: regData.sangre || '',
-                            condiciones: regData.condiciones || '',
-                            medicamentos: regData.medicamentos || '',
-                            contacto_nombre: regData.contacto_nombre || '',
-                            contacto_relacion: regData.contacto_relacion || '',
-                            telefono_emergencia: regData.telefono_emergencia || '',
-                            ciudad: regData.ciudad || '',
-                            eps: regData.eps || '',
-                            pending_profile: true
-                        }
-                    }
-                });
-
-                if (error) throw error;
-
-                document.getElementById('reg-main').style.display = 'none';
-                document.getElementById('sent-email-display').textContent = email;
-                document.getElementById('reg-sent').style.display = 'block';
-
-            } catch (err) {
-                btn.disabled = false;
-                btn.innerText = 'Recibir Enlace de Activación';
-                errDiv.textContent = err.message;
-                errDiv.style.display = 'block';
-            }
-        }
-    </script>
+    <script src="/js/step4b.js"></script>
 </body>
 
 </html>

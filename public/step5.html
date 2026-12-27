@@ -66,40 +66,8 @@
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/qr-code-styling@1.5.0/lib/qr-code-styling.js"></script>
-    <script>
-        window.onload = () => {
-            const urlParams = new URLSearchParams(window.location.search);
-            const slug = urlParams.get('s');
-            if (slug) {
-                const container = document.getElementById('qr-container');
-                const qrUrl = window.location.origin + '/u.html?s=' + slug;
-
-                const qrCode = new QRCodeStyling({
-                    width: 600,
-                    height: 600,
-                    type: "svg",
-                    data: qrUrl,
-                    image: "/img/logo-sq.svg",
-                    dotsOptions: { color: "#0052FF", type: "rounded" },
-                    backgroundOptions: { color: "#ffffff" },
-                    imageOptions: { crossOrigin: "anonymous", margin: 12, imageSize: 0.4 },
-                    cornersSquareOptions: { type: "extra-rounded", color: "#0052FF" },
-                    qrOptions: { errorCorrectionLevel: "H" }
-                });
-
-                qrCode.append(container);
-
-                setTimeout(() => {
-                    const svg = container.querySelector('svg');
-                    if (svg) {
-                        svg.style.width = '100%';
-                        svg.style.height = 'auto';
-                    }
-                }, 100);
-            }
-        };
-    </script>
+    <script src="/vendor/qr-code-styling-1.5.0.js" integrity="sha384-CHvehSuS0IW8Qj9IlAETJXbHf/SEi62VXMgODXi9p3CC3NUIuThj1Y0uAFnl30VB" crossorigin="anonymous"></script>
+    <script src="/js/step5.js"></script>
 </body>
 
 </html>

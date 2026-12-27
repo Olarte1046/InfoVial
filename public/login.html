@@ -7,17 +7,7 @@
     <title>InfoVial - Acceso Seguro</title>
     <link rel="stylesheet" href="/css/main.css">
 
-    <script>
-        (function () {
-            const savedTheme = localStorage.getItem('infovial_theme');
-            if (savedTheme === 'dark' || savedTheme === 'light') {
-                document.documentElement.setAttribute('data-theme', savedTheme);
-            } else {
-                const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                document.documentElement.setAttribute('data-theme', prefersDark ? 'dark' : 'light');
-            }
-        })();
-    </script>
+    <script src="/js/theme-init.js"></script>
     <style>
         .auth-container {
             padding: 40px 24px;
@@ -51,7 +41,7 @@
 
 <body>
     <div class="app-container">
-        <button class="theme-toggle" onclick="InfoVial.toggleTheme()" aria-label="Toggle Theme"
+        <button class="theme-toggle" aria-label="Cambiar tema visual"
             style="position: absolute; top: 20px; right: 20px; z-index: 1000; background: var(--surface, #fff); border: 1px solid var(--border, #eaeaea); border-radius: 50%; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text, #121212); padding: 0; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
@@ -78,7 +68,7 @@
                 <p class="description" style="margin-bottom: 32px; font-size: 15px;">Ingresa tu email para recibir un
                     enlace mágico de acceso instantáneo.</p>
 
-                <form id="magic-form" onsubmit="handleMagicLink(event)">
+                <form id="magic-form">
                     <div style="margin-bottom: 24px;">
                         <label class="label">Email de tu cuenta</label>
                         <input type="email" id="magic-email" placeholder="tu@email.com" required
@@ -123,72 +113,15 @@
             <p class="description" style="font-size: 13px; margin-bottom: 24px;">El enlace expira en 15 minutos por tu
                 seguridad.</p>
 
-            <button onclick="location.reload()" class="btn btn-outline"
+            <button id="retry-magic-btn" class="btn btn-outline"
                 style="border: 1px solid var(--border); font-weight: 800; font-size: 14px;">No recibí el correo</button>
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <script src="/vendor/supabase-js-2.121.0.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous" defer></script>
     <script src="/js/supabase-config.js" defer></script>
     <script src="/js/app.js" defer></script>
-    <script>
-        async function handleMagicLink(e) {
-            e.preventDefault();
-            const email = document.getElementById('magic-email').value;
-            const btn = document.getElementById('magic-btn');
-            const errorDiv = document.getElementById('auth-error');
-
-            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-            if (!emailRegex.test(email)) {
-                errorDiv.textContent = 'Correo electrónico no válido';
-                errorDiv.style.display = 'block';
-                return;
-            }
-
-            btn.disabled = true;
-            btn.innerText = 'Enviando...';
-            errorDiv.style.display = 'none';
-
-            try {
-
-                const targetUrl = window.location.origin + '/dashboard.html?action=complete_registration';
-                console.log('Sending Magic Link to:', email, 'Redirecting to:', targetUrl);
-
-                const { error } =
-                    await supabaseClient.auth.signInWithOtp({
-                        email: email,
-                        options: {
-                            emailRedirectTo: targetUrl,
-                            shouldCreateUser: false
-                        }
-                    });
-
-                if (error) throw error;
-
-                document.getElementById('auth-main')
-                    .style.display = 'none';
-
-                document.getElementById('sent-email-display')
-                    .textContent = email;
-
-                document.getElementById('magic-sent')
-                    .style.display = 'block';
-
-            } catch (err) {
-
-                errorDiv.textContent =
-                    err.message;
-
-                errorDiv.style.display =
-                    'block';
-
-                btn.disabled = false;
-
-                btn.innerText =
-                    'Enviar enlace de acceso';
-            }
-        }
-    </script>
+    <script src="/js/login.js" defer></script>
 </body>
 
 </html>

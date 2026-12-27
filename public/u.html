@@ -4,25 +4,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="referrer" content="no-referrer">
     <title>InfoVial - Perfil de Emergencia</title>
     <link rel="stylesheet" href="/css/main.css">
 
-    <!-- Theme Stabilization Fix -->
-    <script>
-        (function () {
-            const savedTheme = localStorage.getItem('infovial_theme');
-
-            if (savedTheme === 'dark' || savedTheme === 'light') {
-                document.documentElement.setAttribute('data-theme', savedTheme);
-            } else {
-                const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                document.documentElement.setAttribute(
-                    'data-theme',
-                    prefersDark ? 'dark' : 'light'
-                );
-            }
-        })();
-    </script>
+    <script src="/js/theme-init.js"></script>
 
     <style>
         body {
@@ -106,12 +92,17 @@
 <body>
     <div id="error-view"
         style="display: none; height: 100vh; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 40px;">
-        <h1 style="color: var(--critical);">Perfil no accesible</h1>
-        <p class="description">Esta información no existe o es privada por seguridad.</p>
+        <h1 id="error-title" style="color: var(--critical);">Perfil no accesible</h1>
+        <p id="error-desc" class="description">Esta información no existe o es privada por seguridad.</p>
+        <button id="error-retry" type="button" class="btn btn-primary" style="margin-top: 24px; display: none;">Reintentar</button>
         <a href="/" class="btn btn-outline" style="margin-top: 24px;">Volver al Inicio</a>
     </div>
 
     <div id="main-view" class="app-container animate-fade">
+        <div id="offline-note"
+            style="display: none; margin-bottom: 20px; padding: 12px 16px; border-radius: 12px; background: var(--primary-soft); color: var(--text-main); font-size: 13px; font-weight: 600; text-align: center;">
+            Mostrando datos guardados en este dispositivo. Sin conexión con el servidor.
+        </div>
         <div style="text-align: center; margin: 20px 0 40px;">
             <div
                 style="font-size: 10px; font-weight: 900; letter-spacing: 2px; color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px;">
@@ -195,112 +186,9 @@
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="/vendor/supabase-js-2.121.0.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
     <script src="/js/supabase-config.js"></script>
-
-    <script>
-        const CACHE_PREFIX = 'infovial_emergency_cache_';
-
-        window.addEventListener('DOMContentLoaded', async () => {
-            const urlParams = new URLSearchParams(window.location.search);
-            const slug = urlParams.get('s') || urlParams.get('id');
-
-            if (!slug) {
-                showError();
-                return;
-            }
-
-            // 1. Intentar cargar desde caché para respuesta instantánea
-            const cachedData = localStorage.getItem(CACHE_PREFIX + slug);
-            if (cachedData) {
-                try {
-                    const data = JSON.parse(cachedData);
-                    renderProfile(data);
-                    console.log('Emergency data loaded from cache');
-                } catch (e) {
-                    console.error('Error parsing cache', e);
-                }
-            }
-
-            // 2. Intentar cargar desde servidor para datos actualizados
-            try {
-                const isSlug = slug.length > 15 || slug.includes('-');
-                const query = supabaseClient.from('profiles').select('*');
-
-                if (slug === 'ana-rojas-demo') {
-                    // Cargar perfil demo ficticio
-                    const demoData = {
-                        nombre: 'Ana María Rojas',
-                        edad: 34,
-                        ciudad: 'Medellín',
-                        sangre: 'O+',
-                        condiciones: 'Alergia severa a la Penicilina. Asma crónica.',
-                        medicamentos: 'Inhalador Salbutamol SOS',
-                        contacto_nombre: 'Carlos Rojas',
-                        contacto_relacion: 'Esposo',
-                        telefono_emergencia: '3001234567'
-                    };
-                    renderProfile(demoData);
-                    localStorage.setItem(CACHE_PREFIX + slug, JSON.stringify(demoData));
-                    return;
-                }
-
-                if (isSlug) {
-                    query.eq('public_slug', slug);
-                } else {
-                    query.eq('vital_id', slug);
-                }
-
-                const { data, error } = await query.single();
-
-                if (error || !data) {
-                    if (!cachedData) throw new Error('Not found');
-                    return; // Si falló servidor pero hay caché, nos quedamos con caché
-                }
-
-                // Actualizar UI con datos frescos y guardar en caché
-                renderProfile(data);
-                localStorage.setItem(CACHE_PREFIX + slug, JSON.stringify(data));
-
-            } catch (err) {
-                if (!cachedData) showError();
-            }
-        });
-
-        function renderProfile(data) {
-            document.getElementById('user-name').textContent = data.nombre;
-            document.getElementById('user-meta').textContent =
-                `${data.edad} años • ${data.ciudad || 'Colombia'}`;
-            document.getElementById('user-blood').textContent = data.sangre;
-
-            // Priorizar visualmente condiciones críticas
-            const condEl = document.getElementById('user-conditions');
-            condEl.textContent = data.condiciones || 'Ninguna reportada';
-            if (data.condiciones && data.condiciones.length > 5) {
-                condEl.style.color = 'var(--critical)';
-            }
-
-            document.getElementById('user-meds').textContent =
-                data.medicamentos || 'Ninguno';
-            document.getElementById('user-contact-name').textContent =
-                data.contacto_nombre;
-            document.getElementById('user-contact-rel').textContent =
-                data.contacto_relacion || 'Familiar';
-
-            if (data.telefono_emergencia) {
-                document.getElementById('sos-link').href =
-                    `tel:${data.telefono_emergencia}`;
-                document.getElementById('sos-link').style.display = 'flex';
-            } else {
-                document.getElementById('sos-link').style.display = 'none';
-            }
-        }
-
-        function showError() {
-            document.getElementById('main-view').style.display = 'none';
-            document.getElementById('error-view').style.display = 'flex';
-        }
-    </script>
+    <script src="/js/u.js"></script>
 </body>
 
 </html>
