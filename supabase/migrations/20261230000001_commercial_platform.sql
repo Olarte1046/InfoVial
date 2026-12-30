@@ -67,19 +67,19 @@ values
         'individual', 'Individual',
         'Un perfil titular con su kit físico de emergencia enviado a domicilio.',
         49900, null, '', 1, 0, true, false, true, 2,
-        '["1 perfil titular","Kit físico: llavero, tarjeta y adhesivo laminado","Envío nacional incluido","Soporte por correo electrónico"]'::jsonb
+        '["1 perfil titular","Kit físico: llavero QR, tarjeta y adhesivo laminado","Envío nacional incluido","Soporte por correo electrónico"]'::jsonb
     ),
     (
         'familiar', 'Familiar',
         'Protege a todo tu núcleo: menores, adultos mayores y mascotas.',
         149900, null, '', 5, 2, true, true, true, 3,
-        '["Hasta 5 perfiles humanos","Hasta 2 perfiles de mascotas","Kits físicos para el grupo familiar","Panel de grupo con perfiles independientes","Soporte prioritario"]'::jsonb
+        '["Hasta 5 perfiles humanos","Hasta 2 perfiles de mascotas","2 kits físicos incluidos (titular + acompañante)","Kits adicionales con precio preferencial","Panel de grupo con perfiles independientes","Soporte prioritario"]'::jsonb
     ),
     (
         'empresarial', 'Empresarial',
         'Dashboard corporativo para equipos en calle, conductores y personal operativo.',
-        1200000, 24000, 'Desde $24.000 COP/persona/año según volumen', null, 0, false, false, true, 4,
-        '["Panel corporativo de colaboradores","Perfiles según contrato (sin límite fijo)","Búsqueda y gestión por área","Onboarding asistido (sin importación CSV)","Facturación anual B2B"]'::jsonb
+        480000, 24000, 'Mínimo 20 colaboradores. Entre $24.000 y $39.000 COP/persona/año según volumen.', null, 0, false, false, true, 4,
+        '["Panel corporativo de colaboradores","Perfiles según contrato (sin límite fijo)","Organización por área o departamento","Onboarding asistido","Facturación anual B2B","Kits físicos opcionales por colaborador"]'::jsonb
     )
 on conflict (id) do update set
     nombre = excluded.nombre,

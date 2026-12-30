@@ -501,5 +501,65 @@ await test('data_consent_at and updated_at are persisted', async () => {
     assert.ok(r.rows[0].updated_at);
 });
 
+await test('plan catalog matches the canonical list prices', async () => {
+    const r = await db.query('select id, precio_anual_cop, precio_por_persona_anual_cop, max_profiles, max_pets, incluye_kit, activo from public.plans order by orden');
+    const byId = Object.fromEntries(r.rows.map((row) => [row.id, row]));
+    assert.deepEqual(Object.keys(byId), ['free', 'individual', 'familiar', 'empresarial']);
+    assert.equal(Number(byId.free.precio_anual_cop), 0);
+    assert.equal(Number(byId.individual.precio_anual_cop), 49900);
+    assert.equal(byId.individual.max_profiles, 1);
+    assert.equal(byId.individual.incluye_kit, true);
+    assert.equal(Number(byId.familiar.precio_anual_cop), 149900);
+    assert.equal(byId.familiar.max_profiles, 5);
+    assert.equal(byId.familiar.max_pets, 2);
+    assert.equal(Number(byId.empresarial.precio_anual_cop), 480000);
+    assert.equal(Number(byId.empresarial.precio_por_persona_anual_cop), 24000);
+    assert.equal(byId.empresarial.max_profiles, null);
+    assert.ok(r.rows.every((row) => row.activo));
+});
+
+await test('update_account_settings lets the owner edit only its own account', async () => {
+    const st = await asUser(users.a, async () => {
+        const r = await db.query('select public.update_account_settings($1, $2, $3) as s', ['Familia Rojas', 'ana@example.com', '900123456']);
+        return r.rows[0].s;
+    });
+    assert.equal(st.account.nombre, 'Familia Rojas');
+    assert.equal(st.account.contacto_email, 'ana@example.com');
+    assert.equal(st.account.empresa_nit, '900123456');
+
+    // Another user updating settings never touches account A.
+    await asUser(users.b, async () => {
+        await db.query('select public.update_account_settings($1, $2, $3)', ['Cuenta B', '', '']);
+    });
+    const a = await db.query('select nombre from public.accounts where id = $1', [accountA]);
+    assert.equal(a.rows[0].nombre, 'Familia Rojas');
+    // Anonymous cannot call the RPC.
+    await asAnon(async () => {
+        await expectDbError(db, "select public.update_account_settings('x', '', '')", [], /permission denied/i);
+    });
+});
+
+await test('free plan still allows deleting a pet after downgrade is blocked and pet is removed', async () => {
+    // Remove both pets, then admin can downgrade the account to individual.
+    await asUser(users.a, async () => {
+        const del = await db.query("delete from public.profiles where account_id = $1 and profile_type = 'pet' returning id", [accountA]);
+        assert.equal(del.rows.length, 2);
+    });
+    // Remove four dependents to fit the individual plan (1 human).
+    await asUser(users.a, async () => {
+        const del = await db.query("delete from public.profiles where account_id = $1 and profile_type <> 'self' returning id", [accountA]);
+        assert.equal(del.rows.length, 3);
+        const st = await db.query('select public.get_dashboard_state() as s');
+        assert.deepEqual(st.rows[0].s.usage, { profiles: 1, pets: 0 });
+    });
+    const state = await asUser(users.admin, async () => {
+        const r = await db.query('select public.admin_set_account_plan($1, $2) as s', [accountA, 'individual']);
+        return r.rows[0].s;
+    });
+    const acc = state.accounts.find((a) => a.id === accountA);
+    assert.equal(acc.plan_id, 'individual');
+    assert.equal(acc.account_type, 'personal');
+});
+
 console.log(`\n${passed}/${results.length} database tests passed.`);
 await db.close();
