@@ -3,331 +3,358 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport"
-        content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
 
     <title>InfoVial - Mi Panel</title>
 
     <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/app.css">
 
     <script src="/js/theme-init.js"></script>
-
-    <style>
-        .qr-preview-small {
-            width: 100%;
-            max-width: 260px;
-            aspect-ratio: 1/1;
-            background: white;
-            padding: 24px;
-            border-radius: 32px;
-            margin: 0 auto 32px;
-            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.12);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .qr-preview-small img,
-        .qr-preview-small canvas {
-            max-width: 100% !important;
-            height: auto !important;
-        }
-
-        .status-pill {
-            padding: 6px 12px;
-            border-radius: 20px;
-            font-size: 11px;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            background: rgba(255, 255, 255, 0.15);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            color: white;
-        }
-
-        .app-container {
-            padding-bottom: env(safe-area-inset-bottom);
-        }
-    </style>
 </head>
 
 <body>
 
-    <div class="app-container" style="padding-top: 0;">
+    <div class="app-container" style="padding-top: 0; padding-left: 0; padding-right: 0;">
 
         <header class="dash-header animate-fade">
 
-            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;gap:12px;">
 
-                <svg width="130" height="36" viewBox="0 0 170 48" xmlns="http://www.w3.org/2000/svg"
-                    style="height:36px;width:auto;">
-                    <g>
-                        <path d="M4 10 L14 36 L24 10" fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="3"
-                            stroke-linecap="round" stroke-linejoin="round" />
-                        <polyline points="6,24 10,24 12,18 15,30 18,22 22,24" fill="none" stroke="rgba(46,196,182,0.9)"
-                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-                    </g>
-                    <text x="36" y="31" font-family="Manrope, sans-serif" font-size="22" font-weight="800"
-                        fill="white">Infovial</text>
-                </svg>
+                <a href="/" aria-label="InfoVial - Inicio" style="display:inline-flex;text-decoration:none;">
+                    <svg width="130" height="36" viewBox="0 0 170 48" xmlns="http://www.w3.org/2000/svg"
+                        style="height:36px;width:auto;" aria-hidden="true">
+                        <g>
+                            <path d="M4 10 L14 36 L24 10" fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="3"
+                                stroke-linecap="round" stroke-linejoin="round" />
+                            <polyline points="6,24 10,24 12,18 15,30 18,22 22,24" fill="none" stroke="rgba(46,196,182,0.9)"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                        </g>
+                        <text x="36" y="31" font-family="Manrope, sans-serif" font-size="22" font-weight="800"
+                            fill="white">Infovial</text>
+                    </svg>
+                </a>
 
                 <div style="display:flex;gap:8px;align-items:center;">
-                    <button class="theme-toggle" aria-label="Cambiar tema visual"
-                        style="position:static;">
+                    <button class="theme-toggle" type="button" aria-label="Cambiar tema visual" style="position:static;">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2">
+                            stroke-width="2" aria-hidden="true">
                             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
                         </svg>
                     </button>
                     <button id="btn-logout" type="button"
-                        style="background:rgba(0,0,0,0.2);color:white;border:none;padding:6px 14px;border-radius:12px;font-size:11px;font-weight:800;cursor:pointer;text-transform:uppercase;">
+                        style="background:rgba(0,0,0,0.2);color:white;border:none;padding:8px 14px;border-radius:12px;font-size:11px;font-weight:800;cursor:pointer;text-transform:uppercase;">
                         Cerrar Sesión
                     </button>
                 </div>
 
             </div>
 
-            <h1 id="dash-name" style="color:white;margin-bottom:4px;">
+            <h1 id="dash-name" style="color:white;margin-bottom:4px;word-break:break-word;">
                 Cargando...
             </h1>
 
-            <div id="dash-meta" class="header-meta" style="color:rgba(255,255,255,0.8);font-size:15px;">
-                Cargando perfil...
+            <div id="dash-meta" class="header-meta" style="color:rgba(255,255,255,0.85);font-size:15px;">
+                Cargando cuenta...
             </div>
 
-            <div style="display:flex;gap:8px;margin-top:24px;flex-wrap:wrap;">
-
-                <div class="status-pill">
-                    Perfil Activo
-                </div>
-
-                <div class="status-pill" style="background:var(--critical);">
-                    SANGRE:
-                    <span id="dash-blood">...</span>
-                </div>
-
-                <div class="status-pill" style="font-family:monospace;">
-                    ID:
-                    <span id="dash-vial-id">...</span>
-                </div>
-
+            <div class="status-row">
+                <div class="status-pill" id="pill-plan">Plan: ...</div>
+                <div class="status-pill" id="pill-scans">Escaneos: 0</div>
             </div>
+
         </header>
 
-        <div class="action-grid animate-fade"
-            style="margin-top:-36px;padding:0 4px;position:relative;z-index:20;animation-delay:.1s;">
+        <div class="dashboard-body" style="padding:0 24px 24px;">
 
-            <div class="action-card" data-modal-open="modal-qr" role="button" tabindex="0"
-                style="box-shadow:0 10px 25px rgba(0,0,0,.08);">
+            <div class="action-grid animate-fade" id="action-grid" style="animation-delay:.1s;">
 
-                <div style="background:var(--primary-soft);padding:12px;border-radius:16px;">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--primary)"
-                        stroke-width="2.5">
-
-                        <rect x="3" y="3" width="18" height="18" rx="2"></rect>
-                        <rect x="7" y="7" width="3" height="3"></rect>
-                        <rect x="14" y="7" width="3" height="3"></rect>
-                        <rect x="7" y="14" width="3" height="3"></rect>
-                        <rect x="14" y="14" width="3" height="3"></rect>
-
-                    </svg>
+                <div class="action-card" data-action="qr" role="button" tabindex="0"
+                    style="box-shadow:0 10px 25px rgba(0,0,0,.08);">
+                    <div style="background:var(--primary-soft);padding:12px;border-radius:16px;">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--primary)"
+                            stroke-width="2.5" aria-hidden="true">
+                            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                            <rect x="7" y="7" width="3" height="3"></rect>
+                            <rect x="14" y="7" width="3" height="3"></rect>
+                            <rect x="7" y="14" width="3" height="3"></rect>
+                            <rect x="14" y="14" width="3" height="3"></rect>
+                        </svg>
+                    </div>
+                    <span>Mi QR</span>
                 </div>
 
-                <span>Mi Identidad</span>
-            </div>
-
-            <div class="action-card" id="btn-share-profile" role="button" tabindex="0"
-                style="box-shadow:0 10px 25px rgba(0,0,0,.08);">
-
-                <div style="background:var(--primary-soft);padding:12px;border-radius:16px;">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--primary)"
-                        stroke-width="2.5">
-
-                        <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13"></path>
-
-                    </svg>
+                <div class="action-card" id="btn-share-profile" role="button" tabindex="0"
+                    style="box-shadow:0 10px 25px rgba(0,0,0,.08);">
+                    <div style="background:var(--primary-soft);padding:12px;border-radius:16px;">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--primary)"
+                            stroke-width="2.5" aria-hidden="true">
+                            <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13"></path>
+                        </svg>
+                    </div>
+                    <span>Compartir</span>
                 </div>
 
-                <span>Compartir</span>
-            </div>
-
-            <div class="action-card" data-modal-open="modal-edit" role="button" tabindex="0"
-                style="box-shadow:0 10px 25px rgba(0,0,0,.08);">
-
-                <div style="background:var(--primary-soft);padding:12px;border-radius:16px;">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--primary)"
-                        stroke-width="2.5">
-
-                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-
-                    </svg>
+                <div class="action-card" data-action="edit" role="button" tabindex="0"
+                    style="box-shadow:0 10px 25px rgba(0,0,0,.08);">
+                    <div style="background:var(--primary-soft);padding:12px;border-radius:16px;">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--primary)"
+                            stroke-width="2.5" aria-hidden="true">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                        </svg>
+                    </div>
+                    <span>Editar</span>
                 </div>
 
-                <span>Editar Perfil</span>
             </div>
+
+            <div id="dashboard-content" style="margin-top:18px;" hidden>
+
+                <!-- Profiles switcher -->
+                <div class="card animate-fade" id="card-profiles" style="animation-delay:.15s;">
+                    <div class="section-header" style="margin-bottom:12px;">
+                        <h2>Perfiles</h2>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+                            <button class="btn btn-outline btn-xs" id="btn-add-pet" type="button">+ Mascota</button>
+                            <button class="btn btn-primary btn-xs" id="btn-add-profile" type="button">+ Perfil</button>
+                        </div>
+                    </div>
+                    <div class="profile-chips" id="profile-chips" role="tablist"
+                        aria-label="Perfiles de la cuenta"></div>
+                    <div id="profiles-limit-note" class="limit-note"></div>
+                </div>
+
+                <!-- Selected profile -->
+                <div class="card animate-fade" id="card-detail" style="animation-delay:.18s;">
+                    <div class="profile-head">
+                        <div>
+                            <h2 id="detail-nombre">...</h2>
+                            <div class="profile-sub" id="detail-sub"></div>
+                        </div>
+                        <span class="tag" id="detail-tag">Titular</span>
+                    </div>
+                    <div id="detail-rows"></div>
+                    <div class="stat-row">
+                        <div class="stat">
+                            <b id="stat-scans">0</b>
+                            <span>Escaneos</span>
+                        </div>
+                        <div class="stat">
+                            <b id="stat-last">--</b>
+                            <span>Último escaneo</span>
+                        </div>
+                        <div class="stat">
+                            <b id="stat-updated">--</b>
+                            <span>Actualizado</span>
+                        </div>
+                    </div>
+                    <div class="profile-actions">
+                        <button class="btn btn-outline" id="btn-view-public" type="button">Ver vista SOS</button>
+                        <button class="btn btn-outline" id="btn-rotate-token" type="button">Rotar código QR</button>
+                        <button class="btn btn-danger-outline full" id="btn-delete-profile" type="button">Eliminar
+                            perfil</button>
+                    </div>
+                </div>
+
+                <!-- Plan and usage -->
+                <div class="card animate-fade" id="card-plan" style="animation-delay:.2s;">
+                    <div class="section-header">
+                        <h2 id="plan-title">Tu plan</h2>
+                        <span class="tag" id="plan-tag">...</span>
+                    </div>
+                    <div class="description" id="plan-desc" style="font-size:13px;"></div>
+                    <div class="usage-list">
+                        <div>
+                            <div class="usage-row">
+                                <span>Perfiles humanos</span>
+                                <span id="usage-profiles-text">0 / 1</span>
+                            </div>
+                            <div class="usage-track">
+                                <div class="usage-fill" id="usage-profiles-bar" style="width:0%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="usage-row">
+                                <span>Mascotas</span>
+                                <span id="usage-pets-text">0 / 0</span>
+                            </div>
+                            <div class="usage-track">
+                                <div class="usage-fill" id="usage-pets-bar" style="width:0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <ul class="plan-feature-list" id="plan-features"></ul>
+                    <div class="profile-actions">
+                        <a class="btn btn-primary full" id="btn-plans" href="/planes">Ver planes</a>
+                        <button class="btn btn-outline full" id="btn-edit-account" type="button">Editar cuenta</button>
+                    </div>
+                    <div class="limit-note" id="account-note"></div>
+                </div>
+
+            </div>
+
         </div>
 
-        <!-- Profile Info Card -->
-        <div class="card animate-fade" style="margin-top:20px;animation-delay:.15s;">
-            <div class="section-header">
-                <h2>Mi Perfil Médico</h2>
-            </div>
-            <div class="info-row">
-                <span class="label" style="margin-bottom:0;">Nombre</span>
-                <span class="value" id="val-nombre">...</span>
-            </div>
-            <div class="info-row">
-                <span class="label" style="margin-bottom:0;">Edad</span>
-                <span class="value" id="val-edad">...</span>
-            </div>
-            <div class="info-row">
-                <span class="label" style="margin-bottom:0;">EPS</span>
-                <span class="value" id="val-eps">...</span>
-            </div>
-            <div class="info-row">
-                <span class="label" style="margin-bottom:0;">Condiciones</span>
-                <span class="value" id="val-condiciones">...</span>
-            </div>
-            <div class="info-row">
-                <span class="label" style="margin-bottom:0;">Medicamentos</span>
-                <span class="value" id="val-meds">...</span>
-            </div>
-            <div class="info-row">
-                <span class="label" style="margin-bottom:0;">Contacto SOS</span>
-                <span class="value" id="val-contacto">...</span>
-            </div>
-            <div class="info-row">
-                <span class="label" style="margin-bottom:0;">Relación</span>
-                <span class="value" id="val-relacion">...</span>
-            </div>
-            <div class="info-row" style="border-bottom:none;">
-                <span class="label" style="margin-bottom:0;">Teléfono SOS</span>
-                <span class="value" id="val-tel">...</span>
-            </div>
-        </div>
-
-        <!-- Vista SOS Button -->
-        <div class="animate-fade" style="margin-top:12px;padding:0 4px;animation-delay:.2s;">
-            <button id="btn-view-public" class="btn btn-outline"
-                style="border-color:var(--critical);color:var(--critical);font-weight:800;font-size:13px;height:50px;gap:10px;">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                    <circle cx="12" cy="12" r="3"></circle>
-                </svg>
-                Ver Vista SOS Pública
-            </button>
-        </div>
-
-        <div style="height:60px;"></div>
+        <div style="height:20px;"></div>
     </div>
 
     <!-- QR MODAL -->
-
-    <div id="modal-qr" class="modal-overlay">
-
+    <div id="modal-qr" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
         <div class="modal-content glass">
-
             <div class="modal-header">
-
-                <h2>Tu Identidad QR</h2>
-
-                <button class="modal-close" data-modal-close="modal-qr" aria-label="Cerrar">
-                    ×
-                </button>
-
+                <h2 id="qr-modal-title">Tu Identidad QR</h2>
+                <button class="modal-close" type="button" data-modal-close="modal-qr" aria-label="Cerrar">×</button>
             </div>
-
-            <div id="qr-modal-display" class="qr-preview-small">
-            </div>
-
-            <div style="text-align:center;margin-bottom:32px;">
-
-                <div class="label">
-                    Tu VIAL-ID
-                </div>
-
+            <div id="qr-modal-display" class="qr-preview-small"></div>
+            <div style="text-align:center;margin-bottom:24px;">
+                <div class="label" id="qr-modal-name">Perfil</div>
                 <div id="masked-vial-id"
-                    style="font-family:monospace;font-weight:800;font-size:18px;color:var(--primary);">
+                    style="font-family:monospace;font-weight:800;font-size:16px;color:var(--primary);word-break:break-all;">
                     ...
                 </div>
-
             </div>
-
-            <a id="qr-modal-download" href="#" class="btn btn-primary" download="InfoVial-QR.png">
-                Descargar QR
-            </a>
+            <a id="qr-modal-download" href="#" class="btn btn-primary" download="InfoVial-QR.png">Descargar QR</a>
         </div>
     </div>
 
-    <!-- EDIT PROFILE MODAL -->
-
-    <div id="modal-edit" class="modal-overlay">
-        <div class="modal-content"
-            style="max-height:85vh;overflow-y:auto;-webkit-overflow-scrolling:touch;">
-
+    <!-- ADD / EDIT PROFILE MODAL -->
+    <div id="modal-edit" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-edit-title">
+        <div class="modal-content">
             <div class="modal-header">
-                <h2>Editar Perfil</h2>
-                <button class="modal-close" data-modal-close="modal-edit" aria-label="Cerrar">×</button>
+                <h2 id="modal-edit-title">Editar perfil</h2>
+                <button class="modal-close" type="button" data-modal-close="modal-edit" aria-label="Cerrar">×</button>
             </div>
 
-            <form id="edit-profile-form">
-                <div style="margin-bottom:18px;">
-                    <label class="label">Nombre completo</label>
-                    <input type="text" id="edit-nombre" placeholder="Nombre completo">
-                </div>
-                <div style="margin-bottom:18px;">
-                    <label class="label">Edad</label>
-                    <input type="number" id="edit-edad" placeholder="Edad" min="0" max="120">
-                </div>
-                <div style="margin-bottom:18px;">
-                    <label class="label">Grupo Sanguíneo</label>
-                    <select id="edit-sangre">
-                        <option value="">Seleccionar...</option>
-                        <option value="O+">O+</option>
-                        <option value="O-">O-</option>
-                        <option value="A+">A+</option>
-                        <option value="A-">A-</option>
-                        <option value="B+">B+</option>
-                        <option value="B-">B-</option>
-                        <option value="AB+">AB+</option>
-                        <option value="AB-">AB-</option>
+            <form id="edit-profile-form" novalidate>
+                <div id="edit-error" class="form-error" role="alert"></div>
+
+                <div class="field" id="field-type">
+                    <label class="label" for="edit-profile-type">Tipo de perfil</label>
+                    <select id="edit-profile-type">
+                        <option value="self">Titular (yo)</option>
+                        <option value="child">Hijo / hija</option>
+                        <option value="elder">Adulto mayor</option>
+                        <option value="employee">Colaborador</option>
+                        <option value="other">Otro familiar</option>
                     </select>
                 </div>
-                <div style="margin-bottom:18px;">
-                    <label class="label">Condiciones / Alergias</label>
-                    <textarea id="edit-condiciones" rows="3"
-                        style="min-height:80px;padding:14px;resize:none;"></textarea>
-                </div>
-                <div style="margin-bottom:18px;">
-                    <label class="label">Medicamentos</label>
-                    <textarea id="edit-medicamentos" rows="3"
-                        style="min-height:80px;padding:14px;resize:none;"></textarea>
-                </div>
-                <div style="margin-bottom:18px;">
-                    <label class="label">Contacto de Emergencia</label>
-                    <input type="text" id="edit-contacto-nombre" placeholder="Nombre del contacto">
-                </div>
-                <div style="margin-bottom:18px;">
-                    <label class="label">Relación</label>
-                    <input type="text" id="edit-contacto-relacion" placeholder="Ej. Madre, Esposo">
-                </div>
-                <div style="margin-bottom:18px;">
-                    <label class="label">Teléfono SOS</label>
-                    <input type="tel" id="edit-telefono" placeholder="+57 321...">
-                </div>
-                <div style="margin-bottom:18px;">
-                    <label class="label">Ciudad</label>
-                    <input type="text" id="edit-ciudad" placeholder="Ej. Medellín">
-                </div>
-                <div style="margin-bottom:24px;">
-                    <label class="label">EPS / Seguro</label>
-                    <input type="text" id="edit-eps" placeholder="Ej. Sura, Sanitas">
+
+                <div class="field" id="field-species" hidden>
+                    <label class="label" for="edit-species">Especie</label>
+                    <select id="edit-species">
+                        <option value="">Seleccionar...</option>
+                        <option value="perro">Perro</option>
+                        <option value="gato">Gato</option>
+                        <option value="otro">Otro</option>
+                    </select>
                 </div>
 
-                <button type="submit" class="btn btn-primary" id="edit-save-btn">Guardar Cambios</button>
-                <button type="button" data-modal-close="modal-edit" class="btn btn-outline"
-                    style="margin-top:10px;">Cancelar</button>
+                <div class="field">
+                    <label class="label" for="edit-nombre" id="edit-nombre-label">Nombre completo</label>
+                    <input type="text" id="edit-nombre" placeholder="Nombre completo" maxlength="120" autocomplete="off">
+                </div>
+
+                <div class="field-row">
+                    <div class="field">
+                        <label class="label" for="edit-edad" id="edit-edad-label">Edad</label>
+                        <input type="number" id="edit-edad" placeholder="Edad" min="0" max="120" inputmode="numeric">
+                    </div>
+                    <div class="field" id="field-sangre">
+                        <label class="label" for="edit-sangre">Grupo sanguíneo</label>
+                        <select id="edit-sangre">
+                            <option value="">Seleccionar...</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label class="label" for="edit-condiciones" id="edit-condiciones-label">Condiciones / Alergias</label>
+                    <textarea id="edit-condiciones" rows="3" maxlength="1000"
+                        style="min-height:80px;padding:14px;resize:none;"></textarea>
+                </div>
+
+                <div class="field">
+                    <label class="label" for="edit-medicamentos" id="edit-medicamentos-label">Medicamentos</label>
+                    <textarea id="edit-medicamentos" rows="3" maxlength="1000"
+                        style="min-height:80px;padding:14px;resize:none;"></textarea>
+                </div>
+
+                <div class="field">
+                    <label class="label" for="edit-contacto-nombre" id="edit-contacto-label">Contacto de emergencia</label>
+                    <input type="text" id="edit-contacto-nombre" placeholder="Nombre del contacto" maxlength="120" autocomplete="off">
+                </div>
+
+                <div class="field-row">
+                    <div class="field">
+                        <label class="label" for="edit-contacto-relacion">Relación</label>
+                        <input type="text" id="edit-contacto-relacion" placeholder="Ej. Madre, Esposo" maxlength="60" autocomplete="off">
+                    </div>
+                    <div class="field">
+                        <label class="label" for="edit-telefono">Teléfono SOS</label>
+                        <input type="tel" id="edit-telefono" placeholder="+57 321..." maxlength="30" autocomplete="off">
+                    </div>
+                </div>
+
+                <div class="field-row">
+                    <div class="field">
+                        <label class="label" for="edit-ciudad">Ciudad</label>
+                        <input type="text" id="edit-ciudad" placeholder="Ej. Medellín" maxlength="100" autocomplete="off">
+                    </div>
+                    <div class="field" id="field-eps">
+                        <label class="label" for="edit-eps">EPS / Seguro</label>
+                        <input type="text" id="edit-eps" placeholder="Ej. Sura, Sanitas" maxlength="100" autocomplete="off">
+                    </div>
+                </div>
+
+                <div class="field" id="field-department" hidden>
+                    <label class="label" for="edit-department">Área o departamento</label>
+                    <input type="text" id="edit-department" placeholder="Ej. Operaciones, Conducción" maxlength="80" autocomplete="off">
+                </div>
+
+                <label class="consent-row" id="field-consent">
+                    <input type="checkbox" id="edit-consent">
+                    <span id="edit-consent-text">Confirmo que soy el titular o tengo autorización para registrar estos datos.</span>
+                </label>
+
+                <button type="submit" class="btn btn-primary" id="edit-save-btn">Guardar cambios</button>
+                <button type="button" data-modal-close="modal-edit" class="btn btn-outline" style="margin-top:10px;">Cancelar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ACCOUNT MODAL -->
+    <div id="modal-account" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-account-title">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-account-title">Editar cuenta</h2>
+                <button class="modal-close" type="button" data-modal-close="modal-account" aria-label="Cerrar">×</button>
+            </div>
+            <form id="account-form" novalidate>
+                <div id="account-error" class="form-error" role="alert"></div>
+                <div class="field">
+                    <label class="label" for="account-nombre">Nombre de la cuenta</label>
+                    <input type="text" id="account-nombre" placeholder="Ej. Familia Rojas" maxlength="120" autocomplete="off">
+                    <div class="hint">Es el nombre que ves en tu panel. No se muestra en la vista pública de emergencia.</div>
+                </div>
+                <div class="field">
+                    <label class="label" for="account-email">Correo de contacto</label>
+                    <input type="email" id="account-email" placeholder="contacto@ejemplo.com" maxlength="160" autocomplete="off">
+                </div>
+                <div class="field" id="field-account-nit" hidden>
+                    <label class="label" for="account-nit">NIT de la empresa</label>
+                    <input type="text" id="account-nit" placeholder="Ej. 900123456" maxlength="40" autocomplete="off">
+                </div>
+                <button type="submit" class="btn btn-primary" id="account-save-btn">Guardar cuenta</button>
+                <button type="button" data-modal-close="modal-account" class="btn btn-outline" style="margin-top:10px;">Cancelar</button>
             </form>
         </div>
     </div>

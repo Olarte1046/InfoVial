@@ -3,6 +3,29 @@
   to = "/u.html?s=:slug"
   status = 200
 
+# Online payments are intentionally disabled for now. Every paid CTA points
+# to /checkout, which serves the branded 404 stub. Replace these rules with
+# the real checkout flow once a payment provider is approved.
+[[redirects]]
+  from = "/planes"
+  to = "/planes.html"
+  status = 200
+
+[[redirects]]
+  from = "/admin"
+  to = "/admin.html"
+  status = 200
+
+[[redirects]]
+  from = "/checkout"
+  to = "/404.html"
+  status = 200
+
+[[redirects]]
+  from = "/checkout/*"
+  to = "/404.html"
+  status = 200
+
 [[redirects]]
   from = "/privacy"
   to = "/legal/privacy.html"

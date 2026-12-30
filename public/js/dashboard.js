@@ -1,13 +1,22 @@
+/**
+ * InfoVial dashboard UI bindings + branded QR generator (E2/E3).
+ *
+ * The QR keeps the InfoVial logo and the exact URL format used by the
+ * existing printed/pilot material: <origin>/u.html?s=<public_slug>.
+ */
 (function () {
     'use strict';
 
     var currentQRCode = null;
+    var currentQrProfile = null;
 
-    function renderQrModal() {
-        if (!Dashboard.profile) {
+    function renderQr(profile) {
+        if (!profile) {
             console.error('QR Error: No Profile');
             return;
         }
+
+        currentQrProfile = profile;
 
         var container = document.getElementById('qr-modal-display');
         if (!container) {
@@ -17,7 +26,7 @@
 
         container.textContent = 'Cargando QR...';
 
-        if (!Dashboard.profile.public_slug) {
+        if (!profile.public_slug) {
             container.replaceChildren();
             var missing = document.createElement('p');
             missing.style.cssText = 'color:red; font-size:12px;';
@@ -29,7 +38,7 @@
         var profileUrl =
             window.location.origin +
             '/u.html?s=' +
-            encodeURIComponent(Dashboard.profile.public_slug);
+            encodeURIComponent(profile.public_slug);
 
         try {
             if (typeof QRCodeStyling === 'undefined') {
@@ -57,6 +66,8 @@
                 canvas.style.width = '100%';
                 canvas.style.height = 'auto';
                 canvas.style.display = 'block';
+                canvas.setAttribute('role', 'img');
+                canvas.setAttribute('aria-label', 'Código QR del perfil ' + (profile.nombre || ''));
             }
         } catch (err) {
             console.error('QR Generation Failed:', err);
@@ -68,86 +79,46 @@
         }
     }
 
-    function populateEditForm() {
-        var p = Dashboard.profile;
-        if (!p) return;
-
-        document.getElementById('edit-nombre').value = p.nombre || '';
-        document.getElementById('edit-edad').value = p.edad || '';
-        document.getElementById('edit-sangre').value = p.sangre || '';
-        document.getElementById('edit-condiciones').value = p.condiciones || '';
-        document.getElementById('edit-medicamentos').value = p.medicamentos || '';
-        document.getElementById('edit-contacto-nombre').value = p.contacto_nombre || '';
-        document.getElementById('edit-contacto-relacion').value = p.contacto_relacion || '';
-        document.getElementById('edit-telefono').value = p.telefono_emergencia || '';
-        document.getElementById('edit-ciudad').value = p.ciudad || '';
-        document.getElementById('edit-eps').value = p.eps || '';
-    }
-
-    async function handleEditProfile(event) {
-        event.preventDefault();
-
-        var btn = document.getElementById('edit-save-btn');
-        btn.disabled = true;
-        btn.textContent = 'Guardando...';
-
-        try {
-            await Dashboard.updateProfile({
-                nombre: document.getElementById('edit-nombre').value,
-                edad: document.getElementById('edit-edad').value || null,
-                sangre: document.getElementById('edit-sangre').value,
-                condiciones: document.getElementById('edit-condiciones').value,
-                medicamentos: document.getElementById('edit-medicamentos').value,
-                contacto_nombre: document.getElementById('edit-contacto-nombre').value,
-                contacto_relacion: document.getElementById('edit-contacto-relacion').value,
-                telefono_emergencia: document.getElementById('edit-telefono').value,
-                ciudad: document.getElementById('edit-ciudad').value,
-                eps: document.getElementById('edit-eps').value
-            });
-
-            Dashboard.closeModal('modal-edit');
-        } catch (err) {
-            // Dashboard.updateProfile already alerted the user.
-            console.error('Edit error:', err);
-        } finally {
-            btn.disabled = false;
-            btn.textContent = 'Guardar Cambios';
-        }
-    }
+    window.InfoVialQR = Object.freeze({ render: renderQr });
 
     function bindActionCards() {
-        document.querySelectorAll('[data-modal-open]').forEach(function (el) {
-            function open() {
-                Dashboard.openModal(el.dataset.modalOpen);
+        document.querySelectorAll('[data-action]').forEach(function (el) {
+            function run() {
+                var action = el.dataset.action;
+
+                if (action === 'qr') Dashboard.openQrModal();
+                if (action === 'edit') Dashboard.openEditModal();
             }
 
-            el.addEventListener('click', open);
+            el.addEventListener('click', run);
             el.addEventListener('keydown', function (event) {
                 if (event.key === 'Enter' || event.key === ' ') {
                     event.preventDefault();
-                    open();
+                    run();
                 }
             });
         });
     }
 
     document.addEventListener('DOMContentLoaded', function () {
+        bindActionCards();
+
         var download = document.getElementById('qr-modal-download');
         if (download) {
             download.addEventListener('click', function (event) {
                 event.preventDefault();
 
-                if (!currentQRCode) {
+                if (!currentQRCode || !currentQrProfile) {
                     console.error('QR not generated yet');
                     return;
                 }
 
-                var name = (Dashboard.profile?.nombre || 'vial-id').replace(/\s+/g, '-');
+                if (!currentQrProfile.public_slug) return;
+
+                var name = (currentQrProfile.nombre || 'vial-id').replace(/[^\w\-]+/g, '-');
                 currentQRCode.download({ name: 'InfoVial-QR-' + name, extension: 'png' });
             });
         }
-
-        bindActionCards();
 
         document.querySelectorAll('[data-modal-close]').forEach(function (el) {
             el.addEventListener('click', function () {
@@ -163,10 +134,68 @@
             });
         });
 
+        var chips = document.getElementById('profile-chips');
+        if (chips) {
+            chips.addEventListener('click', function (event) {
+                var chip = event.target.closest('[data-profile-id]');
+                if (chip) Dashboard.selectProfile(chip.dataset.profileId);
+            });
+        }
+
+        var addProfile = document.getElementById('btn-add-profile');
+        if (addProfile) {
+            addProfile.addEventListener('click', function () {
+                Dashboard.openAddModal('human');
+            });
+        }
+
+        var addPet = document.getElementById('btn-add-pet');
+        if (addPet) {
+            addPet.addEventListener('click', function () {
+                Dashboard.openAddModal('pet');
+            });
+        }
+
+        var typeSelect = document.getElementById('edit-profile-type');
+        if (typeSelect) {
+            typeSelect.addEventListener('change', function () {
+                Dashboard.updateDepartmentVisibility();
+            });
+        }
+
+        var editForm = document.getElementById('edit-profile-form');
+        if (editForm) {
+            editForm.addEventListener('submit', function (event) {
+                event.preventDefault();
+                Dashboard.saveEditForm();
+            });
+        }
+
+        var accountForm = document.getElementById('account-form');
+        if (accountForm) {
+            accountForm.addEventListener('submit', function (event) {
+                event.preventDefault();
+                Dashboard.saveAccountForm();
+            });
+        }
+
+        var editAccount = document.getElementById('btn-edit-account');
+        if (editAccount) {
+            editAccount.addEventListener('click', function () {
+                Dashboard.openAccountModal();
+            });
+        }
+
         var shareBtn = document.getElementById('btn-share-profile');
         if (shareBtn) {
             shareBtn.addEventListener('click', function () {
                 Dashboard.shareProfile();
+            });
+            shareBtn.addEventListener('keydown', function (event) {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    Dashboard.shareProfile();
+                }
             });
         }
 
@@ -177,33 +206,25 @@
             });
         }
 
-        var editForm = document.getElementById('edit-profile-form');
-        if (editForm) {
-            editForm.addEventListener('submit', handleEditProfile);
-        }
-
         var sosBtn = document.getElementById('btn-view-public');
         if (sosBtn) {
             sosBtn.addEventListener('click', function () {
-                if (Dashboard.profile?.public_slug) {
-                    window.location.href =
-                        '/u.html?s=' + encodeURIComponent(Dashboard.profile.public_slug);
-                }
+                Dashboard.viewPublicProfile();
             });
         }
 
-        // Trigger QR rendering / form population whenever a modal opens.
-        var originalOpen = Dashboard.openModal;
-        Dashboard.openModal = function (id) {
-            if (typeof originalOpen === 'function') {
-                originalOpen.call(Dashboard, id);
-            } else {
-                var el = document.getElementById(id);
-                if (el) el.style.display = 'flex';
-            }
+        var rotateBtn = document.getElementById('btn-rotate-token');
+        if (rotateBtn) {
+            rotateBtn.addEventListener('click', function () {
+                Dashboard.rotateToken();
+            });
+        }
 
-            if (id === 'modal-qr') setTimeout(renderQrModal, 50);
-            if (id === 'modal-edit') populateEditForm();
-        };
+        var deleteBtn = document.getElementById('btn-delete-profile');
+        if (deleteBtn) {
+            deleteBtn.addEventListener('click', function () {
+                Dashboard.deleteProfile();
+            });
+        }
     });
 })();

@@ -127,9 +127,9 @@
                 <p id="user-meta" class="description"
                     style="font-size: 18px; color: var(--text-main); font-weight: 500;">...</p>
             </div>
-            <div class="blood-badge">
+            <div class="blood-badge" id="blood-badge">
                 <div class="blood-type" id="user-blood">--</div>
-                <div class="clinical-label">SANGRE</div>
+                <div class="clinical-label" id="blood-label">SANGRE</div>
             </div>
         </header>
 
@@ -145,24 +145,24 @@
 
         <div class="clinical-card">
             <div class="clinical-item">
-                <div class="clinical-label">Alergias / Condiciones</div>
+                <div class="clinical-label" id="conditions-label">Alergias / Condiciones</div>
                 <div class="clinical-value" id="user-conditions">...</div>
             </div>
             <div style="height: 1px; background: var(--border); margin: 20px 0;"></div>
             <div class="clinical-item">
-                <div class="clinical-label">Medicamentos</div>
+                <div class="clinical-label" id="meds-label">Medicamentos</div>
                 <div class="clinical-value" id="user-meds">...</div>
             </div>
         </div>
 
         <div class="card">
-            <h2 style="margin-bottom: 20px; font-size: 20px;">Contacto de Emergencia</h2>
+            <h2 id="contact-title" style="margin-bottom: 20px; font-size: 20px;">Contacto de Emergencia</h2>
             <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
                 <span class="description">Nombre:</span>
                 <span id="user-contact-name" style="font-weight: 700; color: var(--text-main);">...</span>
             </div>
             <div style="display: flex; justify-content: space-between;">
-                <span class="description">Parentesco:</span>
+                <span class="description" id="contact-rel-label">Parentesco:</span>
                 <span id="user-contact-rel" style="font-weight: 700; color: var(--text-main);">...</span>
             </div>
         </div>

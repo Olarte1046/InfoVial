@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>InfoVial - Panel de administración del piloto</title>
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/app.css">
+    <script src="/js/theme-init.js"></script>
+</head>
+
+<body>
+    <div class="app-container wide" style="padding-top:0;">
+
+        <header class="topbar">
+            <a class="brand" href="/" aria-label="InfoVial - Inicio">
+                <svg width="130" height="36" viewBox="0 0 170 48" xmlns="http://www.w3.org/2000/svg" style="height:34px;width:auto;" aria-hidden="true">
+                    <g>
+                        <path d="M4 10 L14 36 L24 10" fill="none" stroke="#0052FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                        <polyline points="6,24 10,24 12,18 15,30 18,22 22,24" fill="none" stroke="#2EC4B6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                    </g>
+                    <text x="36" y="31" font-family="Manrope, sans-serif" font-size="22" font-weight="800" fill="currentColor">Infovial</text>
+                </svg>
+            </a>
+            <nav aria-label="Navegación principal">
+                <a class="nav-link" href="/">Inicio</a>
+                <a class="nav-link" href="/planes">Planes</a>
+                <a class="nav-link" href="/dashboard.html">Mi panel</a>
+                <button class="theme-toggle" type="button" aria-label="Cambiar tema visual" style="position:static;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+            </nav>
+        </header>
+
+        <main id="admin-main" style="padding: 12px 0 48px;">
+
+            <div id="admin-loading" class="card text-center" role="status" style="margin-top:20px;">
+                <p class="description">Verificando permisos de administrador...</p>
+            </div>
+
+            <section id="admin-denied" class="card text-center" hidden style="margin-top:20px;">
+                <span class="tag neutral">Acceso restringido</span>
+                <h1 style="margin:14px 0 10px;font-size:24px;">Panel de administración</h1>
+                <p class="description" style="max-width:520px;margin:0 auto 20px;">
+                    Esta sección es solo para administradores de la plataforma InfoVial. Si haces parte del equipo del
+                    piloto, inicia sesión con tu cuenta autorizada.
+                </p>
+                <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+                    <a class="btn btn-primary btn-sm" href="/login.html?redirect=admin">Iniciar sesión</a>
+                    <a class="btn btn-outline btn-sm" href="/">Volver al inicio</a>
+                </div>
+            </section>
+
+            <section id="admin-content" hidden>
+
+                <div class="toolbar" style="margin-top:8px;">
+                    <div>
+                        <div class="label" style="margin-bottom:6px;">Operación del piloto</div>
+                        <h1 style="font-size:28px;">Panel de administración</h1>
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button class="btn btn-outline btn-sm" id="btn-refresh" type="button">Actualizar</button>
+                        <button class="btn btn-ghost btn-sm" id="btn-admin-logout" type="button">Cerrar sesión</button>
+                    </div>
+                </div>
+
+                <div id="admin-status" class="status-msg" role="status" aria-live="polite"></div>
+
+                <!-- Metrics -->
+                <div class="metric-grid" id="metric-grid" aria-label="Métricas del piloto"></div>
+
+                <!-- Accounts -->
+                <section class="card" style="margin-top:20px;" aria-labelledby="accounts-title">
+                    <div class="toolbar">
+                        <div>
+                            <h2 id="accounts-title">Cuentas y planes</h2>
+                            <p class="hint">Cambiar el plan aquí activa o desactiva límites de inmediato. Un plan no puede
+                                quedar por debajo del consumo actual de la cuenta.</p>
+                        </div>
+                        <button class="btn btn-outline btn-sm" id="btn-export-accounts" type="button">Exportar cuentas (CSV)</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="data" id="accounts-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Cuenta</th>
+                                    <th scope="col">Responsable</th>
+                                    <th scope="col">Perfiles</th>
+                                    <th scope="col">Mascotas</th>
+                                    <th scope="col">Escaneos</th>
+                                    <th scope="col">Creada</th>
+                                    <th scope="col">Plan</th>
+                                </tr>
+                            </thead>
+                            <tbody id="accounts-body"></tbody>
+                        </table>
+                    </div>
+                    <p class="hint" id="accounts-empty" hidden>No hay cuentas registradas todavía.</p>
+                </section>
+
+                <!-- Pilot kits -->
+                <section class="card" style="margin-top:20px;" aria-labelledby="kits-title">
+                    <div class="toolbar">
+                        <div>
+                            <h2 id="kits-title">Kits físicos del piloto</h2>
+                            <p class="hint">Registra cada kit entregado y vincúlalo al perfil (slug público o Vital ID)
+                                para medir escaneos reales del piloto.</p>
+                        </div>
+                        <button class="btn btn-outline btn-sm" id="btn-export-kits" type="button">Exportar kits (CSV)</button>
+                    </div>
+
+                    <form id="kit-form" novalidate style="margin-bottom:22px;">
+                        <div id="kit-error" class="form-error" role="alert"></div>
+                        <div class="form-grid">
+                            <div class="field">
+                                <label class="label" for="kit-code">Código del kit *</label>
+                                <input type="text" id="kit-code" placeholder="Ej. IV-KIT-001" maxlength="40" autocomplete="off" required>
+                            </div>
+                            <div class="field">
+                                <label class="label" for="kit-type">Formato</label>
+                                <select id="kit-type">
+                                    <option value="kit_completo">Kit completo (llavero + tarjeta + adhesivo)</option>
+                                    <option value="llavero">Llavero QR</option>
+                                    <option value="tarjeta">Tarjeta PVC</option>
+                                    <option value="adhesivo">Adhesivo laminado</option>
+                                    <option value="otro">Otro</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label class="label" for="kit-slug">Slug o Vital ID del perfil</label>
+                                <input type="text" id="kit-slug" placeholder="Ej. IV-XXXXXXXXXXXXXXX" maxlength="80" autocomplete="off">
+                            </div>
+                            <div class="field">
+                                <label class="label" for="kit-carrier">Transportadora</label>
+                                <input type="text" id="kit-carrier" placeholder="Ej. Interrapidísimo" maxlength="60" autocomplete="off">
+                            </div>
+                            <div class="field">
+                                <label class="label" for="kit-tracking">Número de guía</label>
+                                <input type="text" id="kit-tracking" placeholder="Ej. 123456789" maxlength="80" autocomplete="off">
+                            </div>
+                        </div>
+                        <button class="btn btn-primary btn-sm" id="kit-save-btn" type="submit" style="margin-top:14px;">Registrar kit</button>
+                    </form>
+
+                    <div class="table-wrap">
+                        <table class="data" id="kits-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Kit</th>
+                                    <th scope="col">Formato</th>
+                                    <th scope="col">Perfil vinculado</th>
+                                    <th scope="col">Transportadora / guía</th>
+                                    <th scope="col">Entregado</th>
+                                    <th scope="col">Primer escaneo</th>
+                                    <th scope="col">Escaneos</th>
+                                </tr>
+                            </thead>
+                            <tbody id="kits-body"></tbody>
+                        </table>
+                    </div>
+                    <p class="hint" id="kits-empty" hidden>No hay kits registrados todavía.</p>
+                </section>
+
+                <p class="hint" style="margin-top:18px;">
+                    Las métricas se calculan en tiempo real desde la base de datos. Los escaneos se registran de forma
+                    anónima (sin direcciones IP ni datos del dispositivo). La exportación CSV se genera en tu navegador.
+                </p>
+
+            </section>
+
+            <section id="admin-fatal" class="card text-center" hidden style="margin-top:20px;">
+                <h2 style="margin-bottom:10px;">No se pudo cargar el panel</h2>
+                <p class="description" id="admin-fatal-msg" style="max-width:520px;margin:0 auto 20px;"></p>
+                <button class="btn btn-primary btn-sm" id="btn-fatal-retry" type="button">Reintentar</button>
+            </section>
+
+        </main>
+    </div>
+
+    <script src="/vendor/supabase-js-2.121.0.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
+    <script src="/js/supabase-config.js"></script>
+    <script src="/js/app.js"></script>
+    <script src="/js/admin.js"></script>
+</body>
+
+</html>

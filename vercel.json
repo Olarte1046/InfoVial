@@ -5,6 +5,22 @@
             "destination": "/u.html?s=:slug"
         },
         {
+            "source": "/planes",
+            "destination": "/planes.html"
+        },
+        {
+            "source": "/admin",
+            "destination": "/admin.html"
+        },
+        {
+            "source": "/checkout",
+            "destination": "/404.html"
+        },
+        {
+            "source": "/checkout/:path*",
+            "destination": "/404.html"
+        },
+        {
             "source": "/privacy",
             "destination": "/legal/privacy.html"
         },

@@ -9,7 +9,7 @@
 
     var DEMO_SLUG = 'ana-rojas-demo';
     var CACHE_PREFIX = 'infovial_emergency_cache_';
-    var CACHE_VERSION = 2;
+    var CACHE_VERSION = 3;
     var CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 
     var UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -24,7 +24,15 @@
         medicamentos: 'Inhalador Salbutamol SOS',
         contacto_nombre: 'Carlos Rojas',
         contacto_relacion: 'Esposo',
-        telefono_emergencia: '3001234567'
+        telefono_emergencia: '3001234567',
+        profile_type: 'self',
+        species: ''
+    };
+
+    var SPECIES_LABELS = {
+        perro: 'Perro',
+        gato: 'Gato',
+        otro: 'Mascota'
     };
 
     function storageGet(key) {
@@ -112,15 +120,42 @@
         var nombre = asText(data.nombre);
         if (!nombre) return false;
 
+        var isPet = asText(data.profile_type) === 'pet';
+        var species = asText(data.species).toLowerCase();
+        var speciesLabel = SPECIES_LABELS[species] || 'Mascota';
+
         document.getElementById('user-name').textContent = nombre;
 
         var edad = asText(data.edad);
         var ciudad = asText(data.ciudad) || 'Colombia';
-        document.getElementById('user-meta').textContent = edad
-            ? edad + ' años • ' + ciudad
-            : ciudad;
-        document.getElementById('user-blood').textContent =
-            asText(data.sangre) || '--';
+        var metaBits = [];
+
+        if (isPet) metaBits.push(speciesLabel);
+        if (edad) metaBits.push(edad + ' años');
+        metaBits.push(ciudad);
+        document.getElementById('user-meta').textContent = metaBits.join(' • ');
+
+        var bloodEl = document.getElementById('user-blood');
+        var bloodLabel = document.getElementById('blood-label');
+        if (isPet) {
+            bloodEl.textContent = speciesLabel;
+            bloodEl.style.fontSize = '26px';
+            if (bloodLabel) bloodLabel.textContent = 'ESPECIE';
+        } else {
+            bloodEl.textContent = asText(data.sangre) || '--';
+            bloodEl.style.fontSize = '';
+            if (bloodLabel) bloodLabel.textContent = 'SANGRE';
+        }
+
+        var conditionsLabel = document.getElementById('conditions-label');
+        if (conditionsLabel) {
+            conditionsLabel.textContent = isPet ? 'Alergias / Cuidados' : 'Alergias / Condiciones';
+        }
+
+        var medsLabel = document.getElementById('meds-label');
+        if (medsLabel) {
+            medsLabel.textContent = isPet ? 'Cuidados / Medicamentos' : 'Medicamentos';
+        }
 
         var condEl = document.getElementById('user-conditions');
         var condiciones = asText(data.condiciones);
@@ -136,6 +171,16 @@
             asText(data.contacto_nombre) || 'No registrado';
         document.getElementById('user-contact-rel').textContent =
             asText(data.contacto_relacion) || 'Familiar';
+
+        var contactTitle = document.getElementById('contact-title');
+        if (contactTitle) {
+            contactTitle.textContent = isPet ? 'Contacto del responsable' : 'Contacto de Emergencia';
+        }
+
+        var contactRelLabel = document.getElementById('contact-rel-label');
+        if (contactRelLabel) {
+            contactRelLabel.textContent = isPet ? 'Relación:' : 'Parentesco:';
+        }
 
         var sos = document.getElementById('sos-link');
         var phone = asText(data.telefono_emergencia).replace(/[^\d+]/g, '');
