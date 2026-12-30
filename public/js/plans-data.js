@@ -3,7 +3,7 @@
  *
  * Mirrors the rows seeded in supabase/migrations/20261230000001_commercial_platform.sql
  * (public.plans). The database is the source of truth for limits and gating;
- * keep both in sync when prices change. See docs/E5-estimacion-costos.md.
+ * keep both in sync when prices change. See docs/E5-modelo-costos.md.
  */
 (function () {
     'use strict';
