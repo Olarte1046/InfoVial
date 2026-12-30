@@ -1,0 +1,14 @@
+{
+  "name": "infovial-tests",
+  "private": true,
+  "type": "module",
+  "description": "Local verification suite for InfoVial (database migrations + frontend).",
+  "scripts": {
+    "test:db": "node db.test.mjs",
+    "test:ui": "node ui.test.mjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "playwright-core": "^1.49.0"
+  }
+}
