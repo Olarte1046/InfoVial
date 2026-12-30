@@ -1,0 +1,6 @@
+﻿kit_code,kit_type,public_slug,carrier,tracking_number,delivered_at,notes
+# Plantilla de inventario del piloto InfoVial. Ejemplos comentados: reemplazar con datos reales. No cargar filas de ejemplo.
+# kit_type: llavero | tarjeta | adhesivo | kit_completo
+# public_slug: UUID del perfil (preferido) o vital_id IV-...; dejar vacio si el kit aun no esta vinculado
+# delivered_at: fecha ISO 8601, p. ej. 2026-12-30T15:00:00-05:00
+# IV-KIT-001,kit_completo,00000000-0000-4000-8000-000000000000,Interrapidisimo,G-000000000,2026-12-30T15:00:00-05:00,ejemplo no real

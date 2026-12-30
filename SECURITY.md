@@ -11,8 +11,8 @@ El backend configurado en `public/js/supabase-config.js`
 proyecto de Supabase fue pausado o eliminado, por lo que el inicio de sesión, el
 registro, el panel y los perfiles reales del QR no funcionan en este momento.
 Las páginas muestran un mensaje de "servicio no disponible" en lugar de fallar en
-silencio; el perfil de demostración (`u.html?s=ana-rojas-demo`) sigue funcionando
-sin backend.
+silencio; el perfil de demostración (`u.html?s=ana-rojas-demo`) y la página
+`/planes` siguen funcionando sin backend.
 
 Los cambios de código de este repositorio **no pueden resolver por sí solos** la
 caída del backend. Para volver a operar con datos reales, sigue la sección
@@ -23,8 +23,8 @@ caída del backend. Para volver a operar con datos reales, sigue la sección
 ### 1. Acceso anónimo a `public.profiles` (crítico)
 
 Antes: la página pública `u.html` consultaba `profiles` directamente con
-`select('*')` usando la clave anónima, y el proyecto no tenía RLS que limitara la
-lectura. Cualquiera con la clave pública (que viaja en el navegador) podía
+`select('*')` usando la clave anónima, y el proyecto no tenía RLS que limitara
+la lectura. Cualquiera con la clave pública (que viaja en el navegador) podía
 descargar todos los perfiles de salud, y los `vital_id` de 5 caracteres generados
 con `Math.random()` eran fáciles de adivinar.
 
@@ -45,8 +45,9 @@ Ahora:
     `search_path = public, pg_temp`) como **única** vía de lectura anónima.
     Devuelve solo los campos de emergencia (`nombre`, `edad`, `sangre`,
     `condiciones`, `medicamentos`, `contacto_nombre`, `contacto_relacion`,
-    `telefono_emergencia`, `ciudad`) y solo coincide con un `public_slug` UUID
-    completo o con un `vital_id` de 16 caracteres.
+    `telefono_emergencia`, `ciudad`, y desde E2 también `profile_type` y
+    `species`) y solo coincide con un `public_slug` UUID completo o con un
+    `vital_id` de 16 caracteres.
 - `public/u.html` + `public/js/u.js`:
   - Llama a la RPC `get_emergency_profile`; ya no consulta la tabla.
   - Valida el formato del token antes de llamar al backend.
@@ -59,8 +60,8 @@ Ahora:
     acepta.
   - `sanitizeProfileFields()` filtra cualquier actualización a una lista blanca
     de campos médicos antes de enviarla a Supabase.
-  - Las escrituras/lecturas del panel están acotadas con
-    `.eq('user_id', session.user.id)` y protegidas por RLS.
+  - Las escrituras/lecturas del panel están acotadas por cuenta y protegidas por
+    RLS (ver §5).
 
 ### 2. Almacenamiento local de datos de salud
 
@@ -75,7 +76,7 @@ Ahora:
 - Al crear el perfil, los campos médicos temporales enviados en `user_metadata`
   para el enlace mágico se limpian con `auth.updateUser`.
 - La copia local del perfil de emergencia (`infovial_emergency_cache_*`) usa el
-  formato `{ v: 2, ts, data }`, caduca a las 24 horas, se poda al abrir la página
+  formato `{ v: 3, ts, data }`, caduca a las 24 horas, se poda al abrir la página
   y se invalida al editar el perfil, al cerrar sesión y ante el evento
   `SIGNED_OUT`. El perfil demo no se guarda en caché.
 - La página de emergencia distingue entre "sin conexión mostrando copia local",
@@ -87,16 +88,21 @@ Ahora:
   informada con enlaces a la Política de Tratamiento de Datos y a la Política de
   Privacidad antes de enviar el enlace de activación.
 - La fecha de autorización (`data_consent_at`) se guarda con la solicitud de
-  registro.
+  registro y se persiste en el perfil. En el alta de mascotas el consentimiento
+  es del responsable de la mascota.
 - Se eliminaron afirmaciones no sustentadas como "cifrado de grado médico" o
   "privacidad total". Las políticas de privacidad y tratamiento de datos se
   actualizaron (almacenamiento local, proveedores, medidas técnicas, derechos y
   fecha).
+- La revisión jurídica de los textos de Ley 1581 (datos de salud, menores y
+  colaboradores) **está pendiente** por parte de un abogado; el software no
+  certifica cumplimiento legal.
 
 ### 4. Endurecimiento del navegador
 
 - Todos los scripts y manejadores en línea se movieron a `public/js/*.js`; se
-  eliminó el código QR sin uso de la portada.
+  eliminó el código QR sin uso de la portada. Las páginas nuevas (`planes`,
+  `404`, `admin`, `dashboard`) siguen la misma regla.
 - Se eliminó la dependencia de CDN de terceros para JavaScript: las dos
   bibliotecas se sirven desde `public/vendor/` con versión fijada y hash SRI
   (`integrity="sha384-..."` + `crossorigin="anonymous"`):
@@ -116,6 +122,44 @@ Ahora:
   cabecera `Referer` a terceros.
 - Se eliminaron registros de consola con correos electrónicos y datos de perfil.
 
+### 5. Plataforma comercial y multiperfil (E2/E3)
+
+Migración `supabase/migrations/20261230000001_commercial_platform.sql`:
+
+- **Nuevas tablas**: `plans`, `accounts`, `account_members`, `platform_admins`,
+  `emergency_scans`, `pilot_kits`.
+  - `plans`: lectura pública; sin escritura cliente.
+  - `accounts` y `account_members`: `SELECT` solo para miembros
+    (`is_account_member`); sin escritura directa (solo RPC).
+  - `platform_admins`, `emergency_scans`, `pilot_kits`: sin privilegios para
+    `anon` ni `authenticated`; solo acceso vía RPC `SECURITY DEFINER`.
+- **`profiles`** pasa a estar gobernada por cuenta (`account_id` →
+  `accounts`), no por `user_id`:
+  - `SELECT`/`UPDATE`/`DELETE` solo si `can_manage_account(account_id)` o es el
+    `user_id` del perfil; `INSERT` exige `can_manage_account(account_id)` **y**
+    `user_id = auth.uid()`.
+  - `UPDATE` limitado por columnas a campos editables; `account_id`,
+    `user_id`, `public_slug`, `vital_id`, `scan_count`, `last_scanned_at`,
+    `is_active`, `data_consent_at`, `created_at` y `updated_at` no son
+    modificables por el cliente.
+  - Trigger `profiles_validate` (BEFORE INSERT/UPDATE): valida cuenta,
+    inmutabilidad de `account_id`, especie obligatoria en mascotas y límites de
+    plan (`limite_perfiles_alcanzado`, `limite_mascotas_alcanzado`). Los límites
+    se aplican siempre en servidor, aunque la UI también deshabilite botones.
+- **RPC de administración** (`get_admin_state`, `admin_set_account_plan`,
+  `admin_register_kit`): comprueban `is_platform_admin()` y lanzan
+  `not_authorized` para cualquier otro usuario autenticado. El primer admin se
+  inserta manualmente en `platform_admins` desde SQL (nunca desde el cliente).
+- **Escaneos**: `get_emergency_profile` registra cada lectura en
+  `emergency_scans` y actualiza `scan_count`/`last_scanned_at` de forma atómica.
+  La tabla no es accesible desde el cliente.
+- **Frontend**: no se inserta `innerHTML` con datos de usuario; el panel admin
+  usa `textContent`/DOM. Las exportaciones CSV neutralizan fórmulas (`=`, `+`,
+  `-`, `@`, tabulador, CR) para evitar inyección de fórmulas en Excel/Sheets.
+- **Checkout deshabilitado**: `/checkout` y `/checkout/*` se reescriben a
+  `public/404.html` (stub de marca). No hay integración de pagos ni claves de
+  pasarela en el cliente.
+
 ## Restaurar el backend
 
 > Nada de esto se pudo verificar en vivo: el host de Supabase no resuelve. Ejecuta
@@ -134,49 +178,41 @@ Ahora:
    En `public/js/supabase-config.js` reemplaza `SUPABASE_URL` y
    `SUPABASE_ANON_KEY` por los del proyecto activo (Project Settings → API).
    Nunca uses la clave `service_role` en el cliente.
-3. **Verifica el esquema de `public.profiles`.**
-   La migración asume que la tabla existe con las columnas que usa la aplicación:
-   `id`, `user_id`, `nombre`, `edad`, `sangre`, `condiciones`, `medicamentos`,
-   `contacto_nombre`, `contacto_relacion`, `telefono_emergencia`, `ciudad`, `eps`,
-   `public_slug`, `vital_id`. Si el proyecto es nuevo y no hay copia de seguridad,
-   crea primero una tabla base equivalente; por ejemplo:
+3. **Aplica las migraciones en orden** (SQL Editor de Supabase con rol
+   `postgres`, o `supabase db push`). Son la fuente de verdad del esquema:
+   1. `supabase/migrations/20261222000000_base_profiles.sql` — crea la tabla
+      base `public.profiles` solo si no existe (instalación nueva; no toca una
+      base existente) y habilita `pgcrypto`.
+   2. `supabase/migrations/20261223000001_harden_profiles_security.sql` — RLS,
+      permisos, tokens fuertes y RPC pública.
+   3. `supabase/migrations/20261230000001_commercial_platform.sql` — planes,
+      cuentas, multiperfil, mascotas, escaneos, kits del piloto y RPC del panel.
 
-   ```sql
-   create table if not exists public.profiles (
-       id uuid primary key default gen_random_uuid(),
-       user_id uuid not null unique references auth.users (id) on delete cascade,
-       nombre text not null default '',
-       edad integer,
-       sangre text not null default '',
-       condiciones text not null default '',
-       medicamentos text not null default '',
-       contacto_nombre text not null default '',
-       contacto_relacion text not null default '',
-       telefono_emergencia text not null default '',
-       ciudad text not null default '',
-       eps text not null default '',
-       public_slug text not null unique,
-       vital_id text not null unique,
-       created_at timestamptz not null default now()
-   );
-   ```
-
-   Si restauras una base existente, no ejecutes ese `create table`; solo aplica la
-   migración. Antes de aplicarla, comprueba que no haya `public_slug` duplicados
-   (la creación de índices únicos fallaría y la transacción se revertiría).
-4. **Aplica la migración.**
-   Ejecuta el contenido de
-   `supabase/migrations/20261223000001_harden_profiles_security.sql` en el SQL
-   Editor de Supabase (rol `postgres`) o con `supabase db push`. La migración es
-   transaccional: si algo falla, no deja cambios a medias.
-5. **Configura la autenticación.**
+   Si restauras una base existente con `profiles`, la primera migración es un
+   no-op. Antes de aplicar, comprueba que no haya `public_slug` duplicados (la
+   creación de índices únicos fallaría y la transacción se revertiría). La
+   migración comercial asocia cada perfil existente a la cuenta de su dueño y
+   crea cuentas `free` para los usuarios existentes.
+4. **Configura la autenticación.**
    En Authentication → URL Configuration define el Site URL
    (`https://infovial.app`) y agrega como Redirect URLs
    `https://infovial.app/dashboard.html?action=complete_registration` y
    `https://infovial.app/login.html` (y los equivalentes locales si desarrollas).
-   Mantén habilitado el proveedor Email / Magic Link. El registro usa
-   `shouldCreateUser: false` en el inicio de sesión, por lo que los usuarios deben
-   existir tras la activación.
+   Mantén habilitado el proveedor Email / Magic Link. El inicio de sesión usa
+   `shouldCreateUser: false`, por lo que los usuarios deben existir tras la
+   activación. Configura también el remitente SMTP/Resend si vas a superar el
+   límite del correo integrado de Supabase.
+5. **Designa al administrador de plataforma** (después de que la persona inicie
+   sesión al menos una vez o cree su usuario en Auth):
+
+   ```sql
+   insert into public.platform_admins (user_id)
+   values ('<uuid-del-usuario-en-auth.users>')
+   on conflict (user_id) do nothing;
+   ```
+
+   Sin esta fila, `/admin` muestra "acceso restringido" y las RPC de
+   administración devuelven `not_authorized`.
 6. **Despliega** los cambios en Vercel (carpeta `public/`, rewrites y cabeceras
    de `vercel.json`). Netlify queda con la misma configuración en `netlify.toml`.
 7. **Verifica.** Ejecuta el script de solo lectura:
@@ -189,22 +225,38 @@ Ahora:
    Debe confirmar que `anon` no puede listar ni leer `profiles`, que la RPC existe
    y rechaza tokens desconocidos y que no hay buckets expuestos. Opcionalmente
    pasa `-SampleToken <public_slug propio>` para comprobar que la RPC devuelve
-   solo las nueve columnas de emergencia. El script nunca imprime valores.
-8. **Prueba manual** en producción: registro completo con la casilla de
-   consentimiento, recepción del enlace mágico, creación del perfil, edición,
-   descarga del QR, apertura de `/u/<slug>` en ventana privada y comprobación de
-   que un perfil ajeno no es accesible desde la consola con la clave anónima.
+   solo las columnas de emergencia. El script nunca imprime valores.
+8. **Prueba manual** en producción: registro completo con la casilla
+   consentimiento, recepción del enlace mágico, creación del perfil, alta de un
+   segundo perfil y de una mascota (Familiar), edición, descarga del QR,
+   apertura de `/u/<slug>` en ventana privada, comprobación de que un perfil
+   ajeno no es accesible desde la consola con la clave anónima, `/planes`,
+   `/checkout` (stub) y `/admin` con y sin la cuenta administradora.
+9. **Verificación local reproducible** (sin backend):
+
+   ```powershell
+   cd tests
+   npm run test:db
+   npm run test:ui
+   ```
 
 ## Verificación continua
 
-- Tras cualquier cambio en políticas RLS o en la RPC, vuelve a ejecutar
-  `security/check-supabase-rls.ps1`.
+- Tras cualquier cambio en políticas RLS o en las RPC, vuelve a ejecutar
+  `security/check-supabase-rls.ps1` y `npm run test:db` (PGlite aplica las
+  migraciones reales y simula `anon`/`authenticated`).
 - No agregues políticas `USING (true)` ni privilegios de tabla para `anon`.
+- No expongas `platform_admins`, `emergency_scans`, `pilot_kits` ni escritura
+  directa sobre `accounts`/`account_members` a `anon` o `authenticated`.
 - Mantén la CSP con `script-src 'self'`; si necesitas un script nuevo, crea un
   archivo en `public/js/`. Si necesitas una biblioteca externa, alójala en
   `public/vendor/` con versión fijada y verifica su hash SRI en todas las
   páginas que la carguen.
 - No uses `Math.random()` para identificadores, tokens ni slugs.
+- Cualquier cambio en el catálogo de planes debe replicarse en
+  `supabase/migrations/20261230000001_commercial_platform.sql` (o en una nueva
+  migración) y en `public/js/plans-data.js`, y actualizar la prueba de catálogo
+  en `tests/db.test.mjs`.
 
 ## Reportar una vulnerabilidad
 
